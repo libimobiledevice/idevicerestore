@@ -275,7 +275,7 @@ void* mbn_stitch(const void* data, size_t data_size, const void* blob, size_t bl
 	}
 
 	memcpy(buf, data, data_size);
-	logger(LL_DEBUG, "%s: stitching mbn at 0x%llx, size 0x%zx\n", __func__, stitch_offset, blob_size);
+	logger(LL_DEBUG, "%s: stitching mbn at 0x%llx, size 0x%zx\n", __func__, (uint64_t)stitch_offset, blob_size);
 	memcpy(buf + stitch_offset, blob, blob_size);
 
 	return buf;
