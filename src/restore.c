@@ -25,6 +25,7 @@
 #include <config.h>
 #endif
 #include <limits.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2521,7 +2522,23 @@ leave:
 		if (client->flags & FLAG_KEEP_PERS) {
 			const char* bbfwname = path_get_basename(bbfwtmp);
 			logger(LL_VERBOSE, "%s: Keeping personalized BBFW as %s\n", __func__, bbfwname);
-			rename(bbfwtmp, bbfwname);
+			if (rename(bbfwtmp, bbfwname) < 0) {
+				if (errno == EXDEV) {
+					void* data = NULL;
+					size_t size = 0;
+					if (read_file(bbfwtmp, &data, &size) < 0) {
+						logger(LL_ERROR, "%s: Could not keep personalized BBFW as %s\n", __func__, bbfwname);
+					} else if (write_file(bbfwname, data, size) < 0) {
+						logger(LL_ERROR, "%s: Could not keep personalized BBFW as %s\n", __func__, bbfwname);
+						remove(bbfwname);
+					} else if (remove(bbfwtmp) < 0) {
+						logger(LL_ERROR, "%s: Could not remove temporary BBFW %s: %s\n", __func__, bbfwtmp, strerror(errno));
+					}
+					free(data);
+				} else {
+					logger(LL_ERROR, "%s: Could not keep personalized BBFW as %s: %s\n", __func__, bbfwname, strerror(errno));
+				}
+			}
 		} else {
 			remove(bbfwtmp);
 		}
