@@ -420,6 +420,12 @@ int idevicerestore_start(struct idevicerestore_client_t* client)
 
 	client->final_status_received = 0;
 
+	if ((client->flags & FLAG_T2_TARGET_DISK_MODE) &&
+	    (!client->ecid || !(client->flags & FLAG_ERASE) || client->post_restore_action)) {
+		logger(LL_ERROR, "Target Disk Mode requires an ECID, an erase restore and no PostRestoreAction\n");
+		return -1;
+	}
+
 	if ((client->flags & FLAG_LATEST) && (client->flags & FLAG_CUSTOM)) {
 		logger(LL_ERROR, "FLAG_LATEST cannot be used with FLAG_CUSTOM.\n");
 		return -1;
@@ -568,6 +574,11 @@ int idevicerestore_start(struct idevicerestore_client_t* client)
 
 	idevicerestore_progress(client, RESTORE_STEP_DETECT, 0.2);
 	logger(LL_INFO, "Identified device as %s, %s\n", client->device->hardware_model, client->device->product_type);
+
+	if ((client->flags & FLAG_T2_TARGET_DISK_MODE) && client->device->chip_id != 0x8012) {
+		logger(LL_ERROR, "Target Disk Mode requires an Intel Mac with a T2 chip\n");
+		return -1;
+	}
 
 	if ((client->flags & FLAG_PWN) && (client->mode != MODE_DFU)) {
 		logger(LL_ERROR, "you need to put your device into DFU mode to pwn it.\n");

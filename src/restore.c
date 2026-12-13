@@ -5783,6 +5783,13 @@ int restore_device(struct idevicerestore_client_t* client, plist_t build_identit
 	if (client->restore_boot_args) {
 		plist_dict_set_item(opts, "RestoreBootArgs", plist_new_string(client->restore_boot_args));
 	}
+	if (client->flags & FLAG_T2_TARGET_DISK_MODE) {
+		/* restored reads a nested Boolean independently of PostRestoreAction. */
+		plist_t bridge = plist_new_dict();
+		plist_dict_set_item(bridge, "SetTargetDiskMode", plist_new_bool(1));
+		plist_dict_set_item(opts, "BridgeOS", bridge);
+		logger(LL_INFO, "Requesting BridgeOS.SetTargetDiskMode after erase\n");
+	}
 	if (client->post_restore_action) {
 		plist_dict_set_item(opts, "PostRestoreAction", plist_new_string(client->post_restore_action));
 	}
