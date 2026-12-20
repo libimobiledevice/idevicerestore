@@ -95,6 +95,10 @@ int idevicerestore_start(struct idevicerestore_client_t* client);
  * and a verification error reports 0xFFFFFFFFFFFFFFFF. Returns -1 if no
  * integer Status was received or either argument is NULL. */
 int idevicerestore_get_final_status(struct idevicerestore_client_t* client, uint64_t* status);
+/* After idevicerestore_start(), returns 1 if this attempt tried to send
+ * StartRestore, even if the send failed, 0 otherwise, or -1 for NULL.
+ * A send error doesn't tell us whether the device received the request. */
+int idevicerestore_start_restore_attempted(struct idevicerestore_client_t* client);
 const char* idevicerestore_get_error(void);
 
 irecv_device_t get_irecv_device(struct idevicerestore_client_t* client);
