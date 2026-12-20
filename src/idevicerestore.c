@@ -418,6 +418,7 @@ int idevicerestore_start(struct idevicerestore_client_t* client)
 		return -1;
 	}
 
+	client->start_restore_attempted = 0;
 	client->final_status_received = 0;
 
 	if ((client->flags & FLAG_LATEST) && (client->flags & FLAG_CUSTOM)) {
@@ -1775,6 +1776,11 @@ int idevicerestore_get_final_status(struct idevicerestore_client_t* client, uint
 		return -1;
 	*status = client->final_status;
 	return 0;
+}
+
+int idevicerestore_start_restore_attempted(struct idevicerestore_client_t* client)
+{
+	return client ? client->start_restore_attempted : -1;
 }
 
 void idevicerestore_set_post_restore_action(struct idevicerestore_client_t* client, const char* action)

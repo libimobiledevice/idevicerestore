@@ -5499,6 +5499,7 @@ int restore_device(struct idevicerestore_client_t* client, plist_t build_identit
 #endif
 
 	if (client) {
+		client->start_restore_attempted = 0;
 		client->final_status_received = 0;
 	}
 
@@ -5803,7 +5804,8 @@ int restore_device(struct idevicerestore_client_t* client, plist_t build_identit
 	}
 	plist_dict_set_item(opts, "SystemPartitionPadding", spp);
 
-	// start the restore process
+	// The device may receive StartRestore even if the call fails.
+	client->start_restore_attempted = 1;
 	restore_error = restored_start_restore(restore, opts, client->restore->protocol_version);
 	if (restore_error != RESTORE_E_SUCCESS) {
 		logger(LL_ERROR, "Unable to start the restore process\n");
