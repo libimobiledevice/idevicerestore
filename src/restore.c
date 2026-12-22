@@ -745,8 +745,13 @@ const char* checkpoint_string(uint16_t checkpoint){
 		CP(0x0697,"downgrade_check");
 		CP(0x0900,"baseband_migration_data");
 		CP(0x0901,"check_update");
+		CP(0x069A,"update_device_firmware_pre_fdr");
+		CP(0x069B,"fdr_prepare");
+		CP(0x069E,"set_one_time_boot_command");
+		CP(0x069F,"clear_mobile_gestalt_cache");
+		CP(0x06A1,"space_checks");
 		CP(0x0E00,"install_kernel_cache");
-		CP(0x0E01,"install_secure_vault_daemon");
+		CP(0x0E01,"install_device_tree");
 		CP(0x0E02,"write_ticket"); //old
 		CP(0x0E03,"write_ticket");
 		CP(0x0E04,"install_iboot_stage2");
